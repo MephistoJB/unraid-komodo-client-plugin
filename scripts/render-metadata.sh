@@ -83,9 +83,13 @@ tar --no-same-owner --no-same-permissions -xzf "\${BUNDLE}" -C /
 chmod 0755 "/usr/local/emhttp/plugins/\${PLUGIN_NAME}/scripts/"*.sh
 chmod 0755 "\${RC_TARGET}"
 mkdir -p /etc/rc.d
-ln -sfn "\${RC_TARGET}" "\${RC_SCRIPT}"
+if [[ ! "\${RC_TARGET}" -ef "\${RC_SCRIPT}" ]]; then
+  ln -sfn "\${RC_TARGET}" "\${RC_SCRIPT}"
+fi
 
-rm -f \$(ls "\${CFG_DIR}/\${PLUGIN_NAME}-"*-x86_64-1.tgz 2>/dev/null | grep -v "\${PLUGIN_VERSION}" || true)
+find "\${CFG_DIR}" -maxdepth 1 -name "\${PLUGIN_NAME}-*-x86_64-1.tgz" ! -name "\$(basename "\${BUNDLE}")" -delete
+
+echo "${KOMODO_VERSION}" > "\${STATE_DIR}/periphery-version"
 
 if [[ -x "\${RC_SCRIPT}" ]]; then
   "\${RC_SCRIPT}" install-init || true
